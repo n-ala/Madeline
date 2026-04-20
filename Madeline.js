@@ -1,7 +1,7 @@
 const http = require('http');
 const url = require('url');
 
-const reservations = [];
+const consultations = [];
 
 // Create the HTTP server
 const server = http.createServer((req, res) => {
@@ -12,8 +12,8 @@ const server = http.createServer((req, res) => {
     // Set standard response headers
     res.setHeader('Content-Type', 'application/json');
 
-    // --- POST /api/reservations: Create a new reservation ---
-    if (pathname === '/api/reserve_table' && method === 'POST') {
+    // --- POST /api/schedule_consultation: Book a legal consultation ---
+    if (pathname === '/api/schedule_consultation' && method === 'POST') {
         let body = '';
 
         // 1. Collect the incoming data payload
@@ -23,42 +23,49 @@ const server = http.createServer((req, res) => {
 
         // 2. Process the data and respond
         req.on('end', () => {
-            const { name, phone, date, time, guests } = JSON.parse(body);
+            try {
+                const { name, phone, email, date, time, caseType, attorneyName } = JSON.parse(body);
 
-            // Basic Validation: Ensure all necessary fields are present
-            if (!restaurantId || !name || !date || !time || !guests) {
-                res.statusCode = 400;
-                return res.end(JSON.stringify({ 
-                    error: "Missing required reservation fields (name, date, time, guests)" 
+                // Basic Validation: Ensure necessary legal consultation fields are present
+                if (!name || !date || !time || !caseType) {
+                    res.statusCode = 400;
+                    return res.end(JSON.stringify({ 
+                        error: "Missing required fields (name, date, time, and caseType are mandatory)" 
+                    }));
+                }
+                
+                // Log the consultation (simulating a database save)
+                const newConsultation = {
+                    id: consultations.length + 1,
+                    clientName: name,
+                    phone,
+                    email,
+                    date,
+                    time,
+                    caseType,
+                    attorneyName: attorneyName || "Next Available",
+                    timestamp: new Date().toISOString()
+                };
+
+                consultations.push(newConsultation);
+
+                // Success Response
+                res.statusCode = 201; // 201 Created is more standard for POST
+                res.end(JSON.stringify({ 
+                    message: "Consultation scheduled successfully", 
+                    consultationId: newConsultation.id 
                 }));
+            } catch (err) {
+                res.statusCode = 400;
+                res.end(JSON.stringify({ error: "Invalid JSON payload" }));
             }
-            
-            // Log the reservation (simulating a database save)
-            const newReservation = {
-                id: reservations.length + 1,
-                name,
-                phone,
-                date,
-                time,
-                guests,
-                timestamp: new Date().toISOString()
-            };
-
-            reservations.push(newReservation);
-
-            // Success Response: Return 200 Created and the new reservation ID
-            res.statusCode = 200; 
-            res.end(JSON.stringify({ 
-                message: "Table reserved successfully", 
-                reservationId: newReservation.id 
-            }));
         });
     }
 
-    else if (pathname === '/api/reservations' && method === 'GET') {
+    // --- GET /api/consultations: View all scheduled appointments ---
+    else if (pathname === '/api/consultations' && method === 'GET') {
         res.statusCode = 200;
-        // Return the entire array of reservations
-        res.end(JSON.stringify(reservations)); 
+        res.end(JSON.stringify(consultations)); 
     }
 
     // --- Handle unknown or unsupported routes ---
@@ -71,7 +78,7 @@ const server = http.createServer((req, res) => {
 // Start the server
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`Minimal Reservation Server running on http://localhost:${PORT}`);
-    console.log(`Listening for POST requests at /api/reservations`);
-
+    console.log(`Legal Consultation Server running on http://localhost:${PORT}`);
+    console.log(`- POST /api/schedule_consultation (Schedule an appointment)`);
+    console.log(`- GET  /api/consultations (View all appointments)`);
 });
