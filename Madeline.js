@@ -50,7 +50,7 @@ const server = http.createServer((req, res) => {
                 consultations.push(newConsultation);
 
                 // Success Response
-                res.statusCode = 201; // 201 Created is more standard for POST
+                res.statusCode = 200; // 200 Created is more standard for POST
                 res.end(JSON.stringify({ 
                     message: "Consultation scheduled successfully", 
                     consultationId: newConsultation.id 
