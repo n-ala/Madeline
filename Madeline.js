@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
         // 2. Process the data and respond
         req.on('end', () => {
             try {
-                const { name, phone, email, date, time, caseType, attorneyName } = JSON.parse(body);
+                const { name, email, date, time, caseType, attorneyName } = JSON.parse(body);
 
                 // Basic Validation: Ensure necessary legal consultation fields are present
                 if (!name || !date || !time || !caseType) {
@@ -38,7 +38,6 @@ const server = http.createServer((req, res) => {
                 const newConsultation = {
                     id: consultations.length + 1,
                     clientName: name,
-                    phone,
                     email,
                     date,
                     time,
